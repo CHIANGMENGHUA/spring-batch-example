@@ -1,0 +1,87 @@
+spring:
+  datasource:
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER}
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      pool-name: SpringBatchHikariCP
+      auto-commit: true
+      connection-test-query: SELECT 1
+
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  batch:
+    jdbc:
+      initialize-schema: NEVER # 生產環境要改成NEVER
+    job:
+      enabled: true
+
+  quartz:
+    # 使用 JDBC job store
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: NEVER # 生產環境要改成NEVER
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: SpringBatchQuartzScheduler
+            instanceId: AUTO
+            skipUpdateCheck: true
+
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+            tablePrefix: QRTZ_
+            isClustered: true
+            clusterCheckinInterval: 20000
+            useProperties: false
+            txIsolationLevelSerializable: false
+            acquireTriggersWithinLock: true
+
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 10
+            threadPriority: 5
+            threadsInheritContextClassLoaderOfInitializingThread: true
+
+          plugin:
+            shutdownhook:
+              class: org.quartz.plugins.management.ShutdownHookPlugin
+              cleanShutdown: true
+            triggHistory:
+              class: org.quartz.plugins.history.LoggingTriggerHistoryPlugin
+              triggerFiredMessage: "Trigger {1}.{0} fired job {6}.{5} at: {4, date, HH:mm:ss MM/dd/yyyy}"
+              triggerCompleteMessage: "Trigger {1}.{0} completed firing job {6}.{5} at {4, date, HH:mm:ss MM/dd/yyyy} with result code {9}"
+
+    # 其他 Quartz 行為設定
+    wait-for-jobs-to-complete-on-shutdown: true
+    overwrite-existing-jobs: true
+    auto-startup: true
+
+server:
+  port: 9191
+
+# Log4j2 configuration
+logging:
+  config: classpath:log4j2-spring.xml
+  level:
+    "[com.javatechie.spring.batch]": INFO
+    "[org.springframework.batch]": INFO
+    "[org.quartz]": INFO
+    "[org.hibernate.SQL]": DEBUG
+    "[org.hibernate.type.descriptor.sql.BasicBinder]": TRACE
+    root: INFO

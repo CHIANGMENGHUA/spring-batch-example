@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Appenders>
+        <!-- Console Appender -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+        </Console>
+        
+        <!-- File Appender for Application Logs -->
+        <RollingFile name="AppFileAppender" 
+                     fileName="logs/spring-batch-app.log"
+                     filePattern="logs/spring-batch-app-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+        
+        <!-- File Appender for Batch Job Logs -->
+        <RollingFile name="BatchFileAppender" 
+                     fileName="logs/spring-batch-jobs.log"
+                     filePattern="logs/spring-batch-jobs-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+        
+        <!-- File Appender for Quartz Scheduler Logs -->
+        <RollingFile name="QuartzFileAppender" 
+                     fileName="logs/quartz-scheduler.log"
+                     filePattern="logs/quartz-scheduler-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+        
+        <!-- File Appender for DataSource Configuration Logs -->
+        <RollingFile name="DataSourceConfigAppender" 
+                     fileName="logs/datasource-config.log"
+                     filePattern="logs/datasource-config-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <SizeBasedTriggeringPolicy size="10MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+    </Appenders>
+    
+    <Loggers>
+        <!-- Application specific loggers -->
+        <Logger name="com.javatechie.spring.batch" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Logger>
+        
+        <!-- Spring Batch specific loggers -->
+        <Logger name="org.springframework.batch" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="BatchFileAppender"/>
+        </Logger>
+        
+        <!-- Quartz specific loggers -->
+        <Logger name="org.quartz" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="QuartzFileAppender"/>
+        </Logger>
+        
+        <!-- Hibernate SQL logging (if you want to see SQL queries) -->
+        <Logger name="org.hibernate.SQL" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Logger>
+        
+        <!-- Hibernate SQL parameter logging -->
+        <Logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Logger>
+        
+        <!-- HikariCP connection pool logging -->
+        <Logger name="com.zaxxer.hikari" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Logger>
+        
+        <!-- Spring Framework loggers -->
+        <Logger name="org.springframework" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Logger>
+        
+        <!-- Root logger -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="AppFileAppender"/>
+        </Root>
+    </Loggers>
+</Configuration>
